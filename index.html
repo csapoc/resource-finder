@@ -32,7 +32,7 @@ var added = [];
 function showPins(text) {
   pins.clearLayers();
   places.forEach(function (row) {
-    var words = (row.name + " " + row.category).toLowerCase();
+    var words = (row.name + " " + row.category + " " + row.services).toLowerCase();
     if (row.lat && row.lon && words.includes(text.toLowerCase())) {
       var link = "https://www.google.com/maps/dir/?api=1&destination=" + row.lat + "," + row.lon;
       var popup = (row.name || row.category) + '<br><a href="' + link + '" target="_blank">Get directions</a>';
