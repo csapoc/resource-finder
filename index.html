@@ -7,11 +7,13 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 #map { height: 80vh; }
-  .leaflet-popup-content { text-transform: capitalize; }
+#search { width: 100%; padding: 10px; font-size: 16px; box-sizing: border-box; }
+.leaflet-popup-content { text-transform: capitalize; }
 </style>
 </head>
 <body>
 <h1>Corvallis Resource Finder</h1>
+<input id="search" type="text" placeholder="Search for food, water, shelter...">
 <div id="map"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/papaparse@5.4.1/papaparse.min.js"></script>
@@ -22,17 +24,32 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 }).addTo(map);
 
+var pins = L.layerGroup().addTo(map);
+var places = [];
+
+function showPins(text) {
+  pins.clearLayers();
+  places.forEach(function (row) {
+    var words = (row.name + " " + row.category).toLowerCase();
+    if (row.lat && row.lon && words.includes(text.toLowerCase())) {
+      L.marker([row.lat, row.lon]).addTo(pins).bindPopup(row.name || row.category);
+    }
+  });
+}
+
 Papa.parse("data.csv", {
   download: true,
   header: true,
   skipEmptyLines: true,
   complete: function (results) {
-    results.data.forEach(function (row) {
-      L.marker([row.lat, row.lon]).addTo(map).bindPopup(row.name || row.category);
-    });
+    places = results.data;
+    showPins("");
   }
+});
+
+document.getElementById("search").addEventListener("input", function () {
+  showPins(this.value);
 });
 </script>
 </body>
 </html>
-<!-- https://docs.github.com/en/pages/quickstart -->
