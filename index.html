@@ -34,11 +34,12 @@ function showPins(text) {
   places.forEach(function (row) {
     var words = (row.name + " " + row.category).toLowerCase();
     if (row.lat && row.lon && words.includes(text.toLowerCase())) {
-      L.marker([row.lat, row.lon]).addTo(pins).bindPopup(row.name || row.category);
+      var link = "https://www.google.com/maps/dir/?api=1&destination=" + row.lat + "," + row.lon;
+      var popup = (row.name || row.category) + '<br><a href="' + link + '" target="_blank">Get directions</a>';
+      L.marker([row.lat, row.lon]).addTo(pins).bindPopup(popup);
     }
   });
 }
-
 function addSuggestion(word) {
   if (word && !added.includes(word)) {
     added.push(word);
