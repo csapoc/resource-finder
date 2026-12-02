@@ -13,7 +13,8 @@
 </head>
 <body>
 <h1>Corvallis Resource Finder</h1>
-<input id="search" type="text" placeholder="Search for food, water, shelter...">
+<input id="search" type="text" list="suggestions" placeholder="Search for food, water, shelter...">
+<datalist id="suggestions"></datalist>
 <div id="map"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/papaparse@5.4.1/papaparse.min.js"></script>
@@ -26,6 +27,7 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 
 var pins = L.layerGroup().addTo(map);
 var places = [];
+var added = [];
 
 function showPins(text) {
   pins.clearLayers();
@@ -37,12 +39,25 @@ function showPins(text) {
   });
 }
 
+function addSuggestion(word) {
+  if (word && !added.includes(word)) {
+    added.push(word);
+    var option = document.createElement("option");
+    option.value = word.charAt(0).toUpperCase() + word.slice(1);
+    document.getElementById("suggestions").appendChild(option);
+  }
+}
+
 Papa.parse("data.csv", {
   download: true,
   header: true,
   skipEmptyLines: true,
   complete: function (results) {
     places = results.data;
+    places.forEach(function (row) {
+      addSuggestion(row.category);
+      addSuggestion(row.name);
+    });
     showPins("");
   }
 });
